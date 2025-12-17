@@ -1,6 +1,7 @@
 package org.example.ui.bo;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.example.models.NovaPostGetCityResModel;
 import org.example.models.NovaPostGetOblastResModel;
 import org.example.models.NovaPostGetWareHouseResModel;
@@ -15,11 +16,12 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+@Slf4j
 public class NovaPostBO {
-    public List<NovaPostGetOblastResModel> getOblast() {
-        HttpRequest getOblastReq = HttpRequest
-                .newBuilder()
-                .uri(URI.create("http://127.0.0.1:3000/api/get_oblast"))
+
+    private <T> List<T> getList(String url, com.fasterxml.jackson.core.type.TypeReference<List<T>> typeRef) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
                 .GET()
                 .build();
 
@@ -28,26 +30,26 @@ public class NovaPostBO {
                 .build();
 
         try {
-            HttpResponse<String> getOblastRes = client.send(getOblastReq, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            System.out.println(getOblastRes);
-            System.out.println("\nbody: " + getOblastRes.body());
+            log.info("URL: {}", url);
+            log.info("Response body: {}", response.body());
 
             ObjectMapper mapper = new ObjectMapper();
+            return mapper.readValue(response.body(), typeRef);
 
-            List<NovaPostGetOblastResModel> oblastList = mapper.readValue(
-                    getOblastRes.body(),
-                    new com.fasterxml.jackson.core.type.TypeReference<List<NovaPostGetOblastResModel>>() {}
-            );
-
-
-            System.out.println("\nbody obj: ");
-            oblastList.forEach(System.out::println);
-
-            return oblastList;
         } catch (IOException | InterruptedException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public List<NovaPostGetOblastResModel> getOblast() {
+        String url = "http://127.0.0.1:3000/api/get_oblast";
+
+        return getList(
+                url,
+                new com.fasterxml.jackson.core.type.TypeReference<>() {}
+        );
     }
 
     public void validateOblast(List<NovaPostGetOblastResModel> actualRes, List<NovaPostGetOblastResModel> expectedRes) {
@@ -78,38 +80,7 @@ public class NovaPostBO {
                 "http://127.0.0.1:3000/api/get_city" +
                         "?RefOblast=" + oblast +
                         "&InputByUser_City=" + encodedCity;
-
-        HttpRequest getCityReq = HttpRequest
-                .newBuilder()
-                .uri(URI.create(url))
-                .GET()
-                .build();
-
-        HttpClient client = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)
-                .build();
-
-        try {
-            HttpResponse<String> getCityRes = client.send(getCityReq, HttpResponse.BodyHandlers.ofString());
-
-            System.out.println(getCityRes);
-            System.out.println("\nbody: " + getCityRes.body());
-
-            ObjectMapper mapper = new ObjectMapper();
-
-            List<NovaPostGetCityResModel> cityList = mapper.readValue(
-                    getCityRes.body(),
-                    new com.fasterxml.jackson.core.type.TypeReference<List<NovaPostGetCityResModel>>() {}
-            );
-
-
-            System.out.println("\nbody obj: ");
-            cityList.forEach(System.out::println);
-
-            return cityList;
-        } catch (IOException | InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        return  getList(url, new com.fasterxml.jackson.core.type.TypeReference<>() {});
     }
 
     public void validateCity(List<NovaPostGetCityResModel> actualRes, List<NovaPostGetCityResModel> expectedRes) {
@@ -142,35 +113,7 @@ public class NovaPostBO {
             url += "&InputByUser_House=" + URLEncoder.encode(houseInput, StandardCharsets.UTF_8);
         }
 
-        HttpRequest getWarehouseReq = HttpRequest
-                .newBuilder()
-                .uri(URI.create(url))
-                .GET()
-                .build();
-
-        HttpClient client = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)
-                .build();
-
-        try {
-            HttpResponse<String> getWarehouseRes = client.send(getWarehouseReq, HttpResponse.BodyHandlers.ofString());
-
-            System.out.println(getWarehouseRes);
-            System.out.println("\nbody: " + getWarehouseRes.body());
-
-            ObjectMapper mapper = new ObjectMapper();
-            List<NovaPostGetWareHouseResModel> warehouseList = mapper.readValue(
-                    getWarehouseRes.body(),
-                    new com.fasterxml.jackson.core.type.TypeReference<List<NovaPostGetWareHouseResModel>>() {}
-            );
-
-            System.out.println("\nbody obj: ");
-            warehouseList.forEach(System.out::println);
-
-            return warehouseList;
-        } catch (IOException | InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        return  getList(url, new com.fasterxml.jackson.core.type.TypeReference<>() {});
     }
 
     public void validateWareHouse(List<NovaPostGetWareHouseResModel> actualRes, List<NovaPostGetWareHouseResModel> expectedRes) {

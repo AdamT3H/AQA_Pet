@@ -2,6 +2,8 @@ package ui;
 
 import io.qameta.allure.Description;
 import io.qameta.allure.Step;
+import io.qameta.allure.testng.AllureTestNg;
+import org.example.CustomAllureListener;
 import org.example.DriverPool;
 import org.example.ui.bo.OneTwoSmileBO;
 import org.openqa.selenium.OutputType;
@@ -9,9 +11,11 @@ import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 import io.qameta.allure.Attachment;
 
+@Listeners({AllureTestNg.class, CustomAllureListener.class})
 public class OneTwoSmileProductTest {
 
     @DataProvider
@@ -22,56 +26,46 @@ public class OneTwoSmileProductTest {
     }
 
     @Test
-    @Description("Тест лайку продукту на сторінці OneTwoSmile")
+    @Description("Product like test on the OneTwoSmile page")
     public void oneTwoSmileLikeProductTest() {
         OneTwoSmileBO bo = new OneTwoSmileBO();
         likeProductStep(bo);
         Assert.assertTrue(bo.isLiked(), "Product wasn't liked");
     }
 
-    @Step("Лайк продукту")
+    @Step("Like the product")
     private void likeProductStep(OneTwoSmileBO bo) {
         bo.openProduct();
-        takeScreenshot("Відкрито сторінку продукту"); // скрін сторінки продукту
         bo.likeProduct();
-        takeScreenshot("Поставлено лайк продукту"); // скрін після лайку
     }
 
     @Test(dataProvider = "findProductDataProvider")
-    @Description("Тест пошуку продукту на сторінці OneTwoSmile")
+    @Description("Test of product search on the OneTwoSmile page")
     public void oneTwoSmileFindProductTest(String productName) {
         OneTwoSmileBO bo = new OneTwoSmileBO();
         findProductStep(bo, productName);
         Assert.assertTrue(bo.isProductFound(), "Product was not found");
     }
 
-    @Step("Пошук продукту: {productName}")
+    @Step("Search for product: {productName}")
     private void findProductStep(OneTwoSmileBO bo, String productName) {
         bo.openProduct();
-        takeScreenshot("Відкрито сторінку продукту перед пошуком");
         bo.findProduct(productName);
-        takeScreenshot("Результат пошуку продукту: " + productName);
     }
 
     @Test
-    @Description("Тест збільшення кількості продукту на сторінці OneTwoSmile")
+    @Description("Test for increasing product quantity on OneTwoSmile page")
     public void oneTwoSmileIncreaseQuantityOfProductOnProductPageTest() {
         OneTwoSmileBO bo = new OneTwoSmileBO();
         increaseQuantityStep(bo);
         Assert.assertTrue(bo.isIncreasedQuantity(), "Quantity was not increased!");
     }
 
-    @Step("Збільшення кількості продукту")
+    @Step("Increase product quantity")
     private void increaseQuantityStep(OneTwoSmileBO bo) {
         bo.openProduct();
-        takeScreenshot("Відкрито сторінку продукту перед збільшенням кількості");
         bo.increaseQuantity();
-        takeScreenshot("Кількість продукту збільшена");
     }
 
-    @Attachment(value = "{description}", type = "image/png")
-    public byte[] takeScreenshot(String description) {
-        WebDriver driver = DriverPool.getDriver();
-        return ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
-    }
+
 }

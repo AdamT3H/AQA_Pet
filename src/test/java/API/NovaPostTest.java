@@ -1,6 +1,6 @@
 package API;
 
-import org.example.AllureUtils;
+import org.example.CustomAllureListener;
 import org.example.models.NovaPostGetCityResModel;
 import org.example.models.NovaPostGetOblastResModel;
 import org.example.models.NovaPostGetWareHouseResModel;
@@ -27,9 +27,6 @@ public class NovaPostTest {
 
         List<NovaPostGetOblastResModel> expectedList = List.of(expectedFirst);
 
-        AllureUtils.attachJson("Actual Oblasts", actualOblasts);
-        AllureUtils.attachJson("Expected Oblasts", expectedList);
-
         novaPostBO.validateOblast(actualOblasts.subList(0, 1), expectedList);
     }
 
@@ -52,9 +49,6 @@ public class NovaPostTest {
 
         List<NovaPostGetCityResModel> expectedList = List.of(expectedFirst);
 
-        AllureUtils.attachJson("Actual Oblasts", actualCities);
-        AllureUtils.attachJson("Expected Oblasts", expectedList);
-
         novaPostBO.validateCity(actualCities.subList(0, 1), expectedList);
     }
 
@@ -72,9 +66,6 @@ public class NovaPostTest {
         expectedFirst.setShortAddress("Львів, Городоцька, 359");
 
         List<NovaPostGetWareHouseResModel> expectedList = List.of(expectedFirst);
-
-        AllureUtils.attachJson("Actual Oblasts", actualWarehouses);
-        AllureUtils.attachJson("Expected Oblasts", expectedList);
 
         novaPostBO.validateWareHouse(actualWarehouses.subList(0, 1), expectedList);
     }

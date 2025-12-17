@@ -1,7 +1,9 @@
 package org.example.ui.po;
 
+import lombok.extern.slf4j.Slf4j;
 import org.example.DriverPool;
 import org.example.ui.po.wrapper.ButtonnWrapper;
+import org.example.ui.po.wrapper.MyFieldDecorator;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
@@ -10,40 +12,34 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
+@Slf4j
 public class OneTwoSmileHomePage {
 
-    @FindBy(xpath = "/html/body/div[5]/div/div[2]/div/div/div[2]/div/div/a")
+    @FindBy(xpath = "//a[contains(@href, '/shop/product')]")
     WebElement firstProduct;
 
-    @FindBy(css = "button[class*='likeButton']")
-    private WebElement likeButtonElement;
-
-    @FindBy(xpath = "/html/body/nav/div/div[2]/div/div/input")
+    @FindBy(xpath = "//nav//input")
     WebElement findProductInput;
 
-    @FindBy(xpath = "/html/body/nav/div/div[2]/div/div/button")
-    private WebElement findProductButtonElement;
-
-    private ButtonnWrapper findButton;
-
+    @FindBy(css = "button[class*='likeButton']")
     private ButtonnWrapper likeButton;
 
+    @FindBy(xpath = "//button[.//img[@alt='Search button']]")
+    private ButtonnWrapper findButton;
     @FindBy(css = "button[class*='likeButton'] img")
     WebElement likeImage;
 
     @FindBy(css = ".page-module__DXfODG__productCard")
     private java.util.List<WebElement> productCards;
 
-    @FindBy(xpath = "/html/body/div[5]/div/div/div/div/div[1]/div[2]/div/div[1]/div/div/div/button[2]")
+    @FindBy(xpath = "//div[contains(@class,'quantityControl')]//button[2]")
     WebElement increaseQuantityButton;
 
     @FindBy(xpath = "//div[contains(@class, 'quantityControl')]/span")
     WebElement quantitySpan;
 
     public OneTwoSmileHomePage() {
-        PageFactory.initElements(DriverPool.getDriver(), this);
-        likeButton = new ButtonnWrapper(likeButtonElement);
-        findButton = new ButtonnWrapper(findProductButtonElement);
+        PageFactory.initElements(new MyFieldDecorator(DriverPool.getDriver()), this );
     }
 
     public WebElement waitForVisible(WebElement element) {
@@ -60,15 +56,7 @@ public class OneTwoSmileHomePage {
     }
 
     public void pressLikeButton() {
-        WebDriverWait wait = new WebDriverWait(
-                DriverPool.getDriver(),
-                Duration.ofSeconds(10)
-        );
-
-        if (likeButtonElement.isEnabled()) {
-            likeButton.waitForClickable(wait);
-            likeButton.click();
-        }
+        likeButton.click();
     }
 
     public boolean isProductLiked() {
@@ -93,7 +81,7 @@ public class OneTwoSmileHomePage {
         if (findButton.isEnabled()) {
             findButton.click();
         } else {
-            System.out.println("Find product button is disabled");
+            log.info("Find product button is disabled");
         }
     }
 

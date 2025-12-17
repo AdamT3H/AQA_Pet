@@ -19,14 +19,14 @@
 //    }
 //
 //    public void setText(String text){
-//        System.out.println("[" + name + "] setText: " + text);
+//        log.info("[" + name + "] setText: " + text);
 //        element.clear();
 //        element.sendKeys(text);
 //    }
 //
 //    public String getText(){
 //        String text = element.getAttribute("value");
-//        System.out.println("[" + name + "] getText: " + text);
+//        log.info("[" + name + "] getText: " + text);
 //        return text;
 //    }
 //
@@ -39,10 +39,12 @@
 
 package org.example.ui.po.wrapper;
 
+import lombok.extern.slf4j.Slf4j;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+@Slf4j
 public class ButtonnWrapper extends Element {
 
     public ButtonnWrapper(WebElement webElement) {
@@ -50,17 +52,17 @@ public class ButtonnWrapper extends Element {
     }
 
     public void click(){
-        System.out.println("[Element] click()");
+        log.info("[Element] click()");
         webElement.click();
     }
 
     public void waitForClickable(WebDriverWait wait){
-        System.out.println("[Element]  waitForClickable()");
+        log.info("[Element]  waitForClickable()");
         wait.until(ExpectedConditions.elementToBeClickable(webElement));
     }
 
     public boolean isEnabled(){
-        System.out.println("[Element]  isEnabled()");
+        log.info("[Element]  isEnabled()");
         return webElement.isEnabled();
     }
 }
